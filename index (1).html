@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>San Valentín Cinemático 💖</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:black;color:white;font-family:Arial,sans-serif;overflow:hidden;height:100vh;text-align:center;}
+
+/* 🔒 Pantalla de contraseña */
+#lockScreen{
+position:fixed;top:0;left:0;width:100%;height:100%;background:black;display:flex;align-items:center;justify-content:center;flex-direction:column;z-index:9999;}
+#lockScreen input{padding:12px;font-size:18px;border-radius:5px;border:none;margin-top:10px;width:80%;max-width:300px;}
+#lockScreen button{padding:12px 20px;font-size:18px;margin-top:10px;border:none;border-radius:5px;background:hotpink;color:white;cursor:pointer;width:80%;max-width:300px;}
+#lockScreen .error{color:red;margin-top:10px;font-size:16px;display:none;}
+
+/* 🌌 Estrellas */
+.star{position:absolute;width:2px;height:2px;background:white;animation:twinkle 2s infinite alternate;}
+@keyframes twinkle{from{opacity:0.2;}to{opacity:1;}}
+
+/* 🌸 Pétalos */
+.petal{position:absolute;color:pink;font-size:18px;animation:fall linear infinite;}
+@keyframes fall{0%{transform:translateY(-10vh);}100%{transform:translateY(110vh);}}
+
+/* 💌 Mensajes iniciales */
+.scene{position:absolute;width:90%;max-width:500px;top:20%;opacity:0;transition:opacity 2s;padding:20px;font-size:22px;text-shadow:0 0 10px black;margin-left:5%;}
+.active{opacity:1;}
+.big{font-size:40px;letter-spacing:3px;animation:glow 2s infinite alternate;text-shadow:0 0 20px pink,0 0 30px hotpink;}
+
+/* 🎮 Juego principal */
+#game{display:none;position:relative;width:90vw;max-width:500px;margin:0 auto;height:60vh;}
+#info{position:absolute;top:10px;left:10px;font-size:14px;text-shadow:0 0 5px black;z-index:10;}
+.heart{position:absolute;cursor:pointer;transition:transform 0.1s;}
+
+/* Poemas y mensaje final */
+#final,#poem,#extraPoem,#heartMessage{display:none;position:absolute;width:90%;max-width:500px;left:50%;transform:translateX(-50%);text-align:center;text-shadow:0 0 10px black;}
+#final{top:25%;font-size:22px;color:hotpink;}
+#poem{top:55%;font-size:20px;color:#ff66aa;}
+#extraPoem{top:65%;font-size:18px;color:#ff99cc;}
+#heartMessage{top:40%;font-size:28px;color:#ff4d88;animation:floatText 4s ease-in-out infinite alternate;}
+
+/* ❤️ Gran corazón inicial */
+#bigHeart{position:absolute;top:50%;left:50%;width:200px;height:200px;background:red;clip-path:polygon(50% 0%,61% 14%,75% 14%,84% 25%,90% 40%,50% 100%,10% 40%,16% 25%,25% 14%,39% 14%);transform:translate(-50%,-50%) scale(0);transition:1.5s;display:flex;align-items:center;justify-content:center;color:white;font-size:28px;font-weight:bold;text-align:center;}
+#bigHeart.show{transform:translate(-50%,-50%) scale(1);}
+
+/* 🎆 Fuegos artificiales */
+.firework{position:absolute;font-size:25px;animation:boom 1s forwards;}
+@keyframes boom{0%{transform:scale(0);}100%{transform:scale(2);opacity:0;}}
+
+/* 🎥 Video final */
+#finalVideo{position:fixed;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:-1;display:none;filter:brightness(0.7) saturate(1.5) sepia(0.3) hue-rotate(-20deg);}
+
+/* 🌸 Animación flotante de texto */
+@keyframes floatText{0%{transform:translate(-50%,0);}50%{transform:translate(-50%,-10px);}100%{transform:translate(-50%,0);}}
+</style>
+</head>
+<body>
+
+<!-- 🔒 Contraseña -->
+<div id="lockScreen">
+<h2>Introduce la contraseña para ver tu sorpresa 💖</h2>
+<input type="password" id="passwordInput" placeholder="Contraseña">
+<button onclick="checkPassword()">Abrir</button>
+<div class="error">Contraseña incorrecta 😢</div>
+</div>
+
+<!-- 🎵 Música -->
+<audio id="music" loop>
+<source src="https://www.bensound.com/bensound-music/bensound-romantic.mp3" type="audio/mpeg">
+</audio>
+
+<!-- 💌 Mensajes iniciales -->
+<div class="scene active">San Valentín no es solo una fecha…</div>
+<div class="scene">Es un recordatorio de lo que sentimos.</div>
+<div class="scene">De las sonrisas que iluminan días grises…</div>
+<div class="scene">De cómo alguien puede cambiarlo todo.</div>
+<div class="scene big">Melany 💖</div>
+<div class="scene">Desde que llegaste…<br>mi mundo late diferente.<br><br>Y hoy quiero decirte algo más…<br>Pero primero… acepta este reto 💘</div>
+
+<!-- 🎮 Juego principal -->
+<div id="game">
+<div id="info">
+Nivel: <span id="level">1</span><br>
+Tiempo: <span id="time">10</span>s<br>
+Vidas: <span id="lives"></span>
+</div>
+</div>
+
+<!-- ❤️ Gran corazón -->
+<div id="bigHeart">M,M<br>El amor siempre será eterno</div>
+
+<!-- Poemas y mensaje final -->
+<div id="final"></div>
+<div id="poem"></div>
+<div id="extraPoem"></div>
+<div id="heartMessage">💖 M,M <br>El amor siempre será eterno 💖</div>
+
+<!-- 🎥 Video final -->
+<video id="finalVideo" playsinline>
+<source src="https://cdn.pixabay.com/vimeo/726248881/romantic_video.mp4" type="video/mp4">
+</video>
+
+<script>
+// 🔒 Contraseña
+function checkPassword(){
+  const input=document.getElementById("passwordInput").value;
+  const lock=document.getElementById("lockScreen");
+  if(input==="AmorEterno"){ 
+    lock.style.display="none";
+    initPage();
+  } else {
+    document.querySelector("#lockScreen .error").style.display="block";
+  }
+}
+
+// Inicialización
+function initPage(){
+const music=document.getElementById("music");
+music.volume=0; music.play();
+let v=0; let fade=setInterval(()=>{if(v<0.6){v+=0.02;music.volume=v;}else clearInterval(fade);},200);
+
+// Estrellas y pétalos
+for(let i=0;i<100;i++){let s=document.createElement("div");s.className="star";s.style.left=Math.random()*100+"%";s.style.top=Math.random()*100+"%";document.body.appendChild(s);}
+for(let i=0;i<25;i++){let p=document.createElement("div");p.className="petal";p.innerHTML="🌸";p.style.left=Math.random()*100+"%";p.style.animationDuration=(5+Math.random()*5)+"s";document.body.appendChild(p);}
+
+// Escenas
+const scenes=document.querySelectorAll(".scene");let index=0;
+function nextScene(){if(index>0) scenes[index-1].classList.remove("active");if(index<scenes.length){scenes[index].classList.add("active");index++;setTimeout(nextScene,5000);}else{setTimeout(startGame,2000);}}
+setTimeout(nextScene,5000);
+
+// 🎮 Juego principal
+let level=1, lives=7, timeLeft=10, timer;
+function updateLives(){document.getElementById("lives").innerHTML="❤️".repeat(lives);}
+updateLives();
+function startGame(){document.getElementById("game").style.display="block";startLevel();}
+function startLevel(){
+clearHearts();timeLeft=12-level;if(timeLeft<3) timeLeft=3;
+document.getElementById("level").innerText=level;document.getElementById("time").innerText=timeLeft;
+let heartsCount=8+level*3;let winner=Math.floor(Math.random()*heartsCount);
+for(let i=0;i<heartsCount;i++){
+let heart=document.createElement("div");heart.className="heart";heart.innerHTML="💖";heart.style.fontSize=(40-level*2)+"px";
+heart.style.left=Math.random()*90+"%";heart.style.top=Math.random()*85+"%";
+document.body.appendChild(heart);
+moveHeartExtreme(heart,i===winner);
+heart.onclick=i===winner?winLevel:()=>{heart.innerHTML="💥";}
+}
+clearInterval(timer);
+timer=setInterval(()=>{timeLeft--;document.getElementById("time").innerText=timeLeft;if(timeLeft<=0){lives--;updateLives();if(lives<=0)endGame();else startLevel();}},1000);
+}
+function moveHeartExtreme(h,isWinner){
+let dirX=Math.random()<0.5?-1:1;let dirY=Math.random()<0.5?-1:1;
+setInterval(()=>{
+let x=parseFloat(h.style.left);let y=parseFloat(h.style.top);
+x+=dirX*Math.random()*3;y+=dirY*Math.random()*2;
+if(Math.random()<0.05) dirX*=-1;if(Math.random()<0.05) dirY*=-1;
+h.style.left=Math.min(Math.max(x,0),90)+"%";
+h.style.top=Math.min(Math.max(y,0),85)+"%";
+if(!isWinner){h.style.transform="translate("+Math.random()*20+"px,"+Math.random()*20+"px)";}
+},100);
+}
+function winLevel(){clearInterval(timer);level++;if(level>20){endGame();}else{startLevel();}}
+function clearHearts(){document.querySelectorAll(".heart").forEach(h=>h.remove());}
+
+// ✨ Final cinematográfico con Snake
+function endGame(){
+clearHearts();
+document.getElementById("bigHeart").classList.add("show");
+document.getElementById("final").style.display="block";
+const poemText="No te digo, te lo demuestro. Mi amor por ti será inmenso, si fuera el universo y nunca tendrá compasión. Te amo 💖";
+const extraText="Cada latido me recuerda tu sonrisa, cada estrella en el cielo susurra tu nombre. Si pudiera detener el tiempo, lo haría para quedarme contigo para siempre 💖";
+typeText("poem",poemText,0,()=>typeText("extraPoem",extraText,0,null));
+document.getElementById("final").innerHTML="💖 Lo lograste…<br><br>Entre tantos corazones…<br>siempre elegiste el correcto.<br><br>Y así como en este juego…<br>yo te elijo a ti todos los días.<br><br>Feliz San Valentín 💘";
+fireworks();
+music.pause();
+const finalVideo=document.getElementById("finalVideo");
+finalVideo.style.display="block";
+finalVideo.play();
+setTimeout(startSnake,5000);
+}
+
+// 💌 Escribir texto
+function typeText(id,text,i,callback){if(i<text.length){document.getElementById(id).style.display="block";document.getElementById(id).innerHTML+=text.charAt(i);setTimeout(()=>typeText(id,text,i+1,callback),50);}else if(callback){callback();}}
+
+// 🎆 Fuegos artificiales
+function fireworks(){for(let i=0;i<60;i++){let f=document.createElement("div");f.className="firework";f.innerHTML="✨";f.style.left=Math.random()*100+"%";f.style.top=Math.random()*100+"%";document.body.appendChild(f);setTimeout(()=>f.remove(),1000);}}
+
+// 🐍 Snake romántico
+function startSnake(){
+const snakeContainer=document.createElement("div");
+snakeContainer.id="snakeGame";snakeContainer.style.position="absolute";snakeContainer.style.top="5%";snakeContainer.style.left="50%";snakeContainer.style.transform="translateX(-50%)";snakeContainer.style.width="90vw";snakeContainer.style.maxWidth="400px";snakeContainer.style.height="400px";snakeContainer.style.background="rgba(0,0,0,0.8)";snakeContainer.style.border="3px solid hotpink";document.body.appendChild(snakeContainer);
+const canvas=document.createElement("canvas");canvas.width=400;canvas.height=400;snakeContainer.appendChild(canvas);
+const ctx=canvas.getContext("2d");
+const box=20;let snake=[{x:9*box,y:9*box}];let direction;let food={x:Math.floor(Math.random()*20)*box,y:Math.floor(Math.random()*20)*box};let score=0;
+// Touch para móviles
+let touchStartX,touchStartY;
+canvas.addEventListener("touchstart", e=>{touchStartX=e.touches[0].clientX; touchStartY=e.touches[0].clientY;});
+canvas.addEventListener("touchend", e=>{let dx=e.changedTouches[0].clientX-touchStartX; let dy=e.changedTouches[0].clientY-touchStartY;if(Math.abs(dx)>Math.abs(dy)){if(dx>0&&direction!="LEFT")direction="RIGHT";else if(dx<0&&direction!="RIGHT")direction="LEFT";}else{if(dy>0&&direction!="UP")direction="DOWN";else if(dy<0&&direction!="DOWN")direction="UP";}});
+document.addEventListener("keydown",function(event){if(event.key==="ArrowLeft" && direction!="RIGHT") direction="LEFT";if(event.key==="ArrowUp" && direction!="DOWN") direction="UP";if(event.key==="ArrowRight" && direction!="LEFT") direction="RIGHT";if(event.key==="ArrowDown" && direction!="UP") direction="DOWN";});
+function draw(){ctx.fillStyle="black";ctx.fillRect(0,0,canvas.width,canvas.height);for(let i=0;i<snake.length;i++){ctx.fillStyle=i===0?"hotpink":"pink";ctx.fillRect(snake[i].x,snake[i].y,box,box);}ctx.fillStyle="red";ctx.font="20px Arial";ctx.fillText("💖",food.x+2,food.y+18);
+let snakeX=snake[0].x;let snakeY=snake[0].y;if(direction==="LEFT") snakeX-=box;if(direction==="UP") snakeY-=box;if(direction==="RIGHT") snakeX+=box;if(direction==="DOWN") snakeY+=box;
+if(snakeX===food.x && snakeY===food.y){score++;food={x:Math.floor(Math.random()*20)*box,y:Math.floor(Math.random()*20)*box};}else{snake.pop();}
+let newHead={x:snakeX,y:snakeY};
+if(snakeX<0||snakeY<0||snakeX>=canvas.width||snakeY>=canvas.height||collision(newHead,snake)){clearInterval(game);ctx.fillStyle="white";ctx.font="20px Arial";ctx.fillText("Game Over 💔",100,200);ctx.fillText("Puntuación: "+score,120,230);return;}
+snake.unshift(newHead);ctx.fillStyle="white";ctx.font="16px Arial";ctx.fillText("Puntuación: "+score,10,20);}
+function collision(head,array){for(let i=0;i<array.length;i++){if(head.x===array[i].x&&head.y===array[i].y) return true;}return false;}
+let game=setInterval(draw,150);
+}
+</script>
+</body>
+</html>
